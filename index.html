@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Dimensiunea religioasă în spațiul românesc</title>
+     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #264653 0%, #2a9d8f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #fdfcfb;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2a9d8f 0%, #264653 100%);
+            color: #fdfcfb;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            margin: 0 30px 20px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #e9c46a 0%, #f4a261 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 30px;
+        }
+
+        .question {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #2a9d8f;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            color: #222;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #fafafa;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            background: #f4f1ea;
+            border-color: #e9c46a;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #e9c46a;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .option.correct {
+            background: #d7f5e7;
+            border-color: #2a9d8f;
+        }
+
+        .option.incorrect {
+            background: #fceaea;
+            border-color: #e76f51;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #e9c46a 0%, #f4a261 100%);
+            color: #264653;
+            flex: 1;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 162, 97, 0.4);
+        }
+
+        .btn-next:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2a9d8f 0%, #e9c46a 100%);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .results h2 {
+            font-size: 28px;
+            color: #222;
+            margin-bottom: 15px;
+        }
+
+        .results p {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #e9c46a 0%, #f4a261 100%);
+            color: #264653;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 162, 97, 0.4);
+        }
+
+        .answer-review {
+            text-align: left;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f4f1ea;
+            border-radius: 12px;
+        }
+
+        .answer-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #e9c46a;
+        }
+
+        .answer-item.wrong {
+            border-left-color: #e76f51;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .option label {
+                font-size: 14px;
+            }
+
+            .score {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Test de verificare</h1>
+            <p>Dimensiunea religioasă a existenței în spațiul românesc</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <!-- Questions will be inserted here -->
+        </div>
+
+        <div class="results" id="results">
+            <div class="score" id="scoreDisplay">0/10</div>
+            <h2 id="resultMessage">Felicitări!</h2>
+            <p id="resultDescription">Ai completat testul</p>
+            <button class="btn-restart" onclick="restartQuiz()">Reîncepe testul</button>
+            <div class="answer-review" id="answerReview"></div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "În ce an a fost tipărită Cazania lui Varlaam?",
+                options: ["a) 1643", "b) 1673", "c) 1642", "d) 1700"],
+                correct: 0
+            },
+            {
+                question: "Care autor a scris Letopisețul Țării Moldovei?",
+                options: ["a) Miron Costin", "b) Grigore Ureche", "c) Dimitrie Cantemir", "d) Dosoftei"],
+                correct: 1
+            },
+            {
+                question: "Ce a creat Mitropolitul Dosoftei în 1673?",
+                options: ["a) Prima cronică în limba română", "b) Psaltirea în versuri", "c) Cazania", "d) Divanul"],
+                correct: 1
+            },
+            {
+                question: "Care stil architectural combină rafinamentul bizantin cu influențe renascentiste și baroce?",
+                options: ["a) Stilul gotic", "b) Stilul baroc", "c) Stilul brâncovenesc", "d) Stilul neoclasic"],
+                correct: 2
+            },
+            {
+                question: "Cine a ctitorit Mănăstirea Trei Ierarhi din Iași?",
+                options: ["a) Constantin Brâncoveanu", "b) Vasile Lupu", "c) Ștefan cel Mare", "d) Matei Basarab"],
+                correct: 1
+            },
+            {
+                question: "Care poet român a scris \"Veșnicia s-a născut la sat\"?",
+                options: ["a) Tudor Arghezi", "b) Mihai Eminescu", "c) Lucian Blaga", "d) Nichita Stănescu"],
+                correct: 2
+            },
+            {
+                question: "Cine a tradus Filocalia și a revitalizat tradiția isihastă în România modernă?",
+                options: ["a) Nichifor Crainic", "b) Dumitru Stăniloae", "c) Vasile Voiculescu", "d) Lucian Blaga"],
+                correct: 1
+            },
+            {
+                question: "Ce afirmație celebră a făcut Grigore Ureche despre originea românilor?",
+                options: ["a) \"Suntem urmașii dacilor\"", "b) \"De la Râm ne tragem\"", "c) \"Suntem fiii Romei\"", "d) \"Venim din Bizanț\""],
+                correct: 1
+            },
+            {
+                question: "Ce rol a avut Biserica în perioada comunistă, conform referatului?",
+                options: ["a) A colaborat cu regimul", "b) A dispărut complet", "c) A devenit refugiu moral și spațiu de rezistență spirituală", "d) S-a transformat în muzeu"],
+                correct: 2
+            },
+            {
+                question: "Ce fenomen artistic specific Transilvaniei exprimă o credință sinceră prin forme simple și culori vii?",
+                options: ["a) Frescele exterioare", "b) Icoanele pe sticlă", "c) Sculptura în lemn", "d) Mozaicurile"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        function initQuiz() {
+            renderQuestion();
+            updateProgress();
+        }
+
+        function renderQuestion() {
+            const quizContent = document.getElementById('quizContent');
+            const q = quizData[currentQuestion];
+            
+            quizContent.innerHTML = `
+                <div class="question active">
+                    <div class="question-number">Întrebarea ${currentQuestion + 1} din ${quizData.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, index) => `
+                            <div class="option" onclick="selectOption(${index})">
+                                <input type="radio" name="question${currentQuestion}" id="option${index}" value="${index}">
+                                <label for="option${index}">${option}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="buttons">
+                        <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>
+                            ${currentQuestion === quizData.length - 1 ? 'Finalizează' : 'Următoarea →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            
+            // Remove previous selection
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.style.background = '#f8f9fa';
+                opt.style.borderColor = '#e9ecef';
+            });
+            
+            // Highlight selected option
+            const selectedOption = document.querySelectorAll('.option')[index];
+            selectedOption.style.background = '#e7f3ff';
+            selectedOption.style.borderColor = '#667eea';
+            
+            // Check the radio button
+            document.getElementById(`option${index}`).checked = true;
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                renderQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            // Calculate score
+            score = 0;
+            quizData.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    score++;
+                }
+            });
+
+            // Hide quiz, show results
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('results').classList.add('active');
+            document.getElementById('progressBar').style.width = '100%';
+
+            // Display score
+            document.getElementById('scoreDisplay').textContent = `${score}/${quizData.length}`;
+
+            // Set message based on score
+            let message, description;
+            if (score === quizData.length) {
+                message = "Perfect! 🎉";
+                description = "Ai răspuns corect la toate întrebările!";
+            } else if (score >= quizData.length * 0.7) {
+                message = "Foarte bine! 👏";
+                description = "Ai fost atent la prezentare!";
+            } else if (score >= quizData.length * 0.5) {
+                message = "Bine! 👍";
+                description = "Mai ai de lucru, dar ești pe drumul cel bun!";
+            } else {
+                message = "Mai încearcă! 📚";
+                description = "Ar fi bine să revizuiești materialul.";
+            }
+
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultDescription').textContent = description;
+
+            // Show answer review
+            showAnswerReview();
+        }
+
+        function showAnswerReview() {
+            const reviewDiv = document.getElementById('answerReview');
+            let reviewHTML = '<h3 style="margin-bottom: 15px; color: #333;">Răspunsurile tale:</h3>';
+
+            quizData.forEach((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                reviewHTML += `
+                    <div class="answer-item ${!isCorrect ? 'wrong' : ''}">
+                        <strong>Întrebarea ${index + 1}:</strong> ${q.question}<br>
+                        <span style="color: ${isCorrect ? '#28a745' : '#dc3545'};">
+                            ${isCorrect ? '✓' : '✗'} Ai răspuns: ${q.options[userAnswers[index]] || 'Niciun răspuns'}
+                        </span><br>
+                        ${!isCorrect ? `<span style="color: #28a745;">✓ Corect: ${q.options[q.correct]}</span>` : ''}
+                    </div>
+                `;
+            });
+
+            reviewDiv.innerHTML = reviewHTML;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = [];
+            score = 0;
+            
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('results').classList.remove('active');
+            
+            initQuiz();
+        }
+
+        // Initialize quiz on page load
+        initQuiz();
+    </script>
+</body>
+</html>
